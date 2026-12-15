@@ -27,15 +27,15 @@ export function TrackList({ tracks, locale, showRank = true }: { tracks: Row[]; 
               <span className="hidden group-hover:block">{active && p.playing ? <Pause size={16} /> : <Play size={16} />}</span>
             </button>
             <div className="flex min-w-0 items-center gap-3">
-              <Cover url={t.cover_url} size={40} />
+              <Cover url={t.cover_url} size={40} seed={t.title} />
               <div className="min-w-0">
                 <Link
                   href={`/${locale}/artist/${t.artist_slug}/${t.slug}`}
-                  className={`block truncate font-medium hover:underline ${active ? 'text-emerald-400' : ''}`}
+                  dir="auto" className={`block truncate font-medium hover:underline ${active ? 'text-emerald-400' : ''}`}
                 >
                   {t.title}
                 </Link>
-                <Link href={`/${locale}/artist/${t.artist_slug}`} className="block truncate text-sm text-white/60 hover:underline">
+                <Link href={`/${locale}/artist/${t.artist_slug}`} dir="auto" className="block truncate text-sm text-white/60 hover:underline">
                   {t.artist_name}
                 </Link>
               </div>
@@ -59,7 +59,7 @@ export function TrackShelf({ tracks, locale }: { tracks: Row[]; locale: Locale }
       {tracks.map((t) => (
         <div key={t.id} className="group rounded-lg bg-white/[0.03] p-3 transition hover:bg-white/[0.07]">
           <div className="relative">
-            <Cover url={t.cover_url} size={400} className="!h-auto !w-full aspect-square" />
+            <Cover url={t.cover_url} size={400} seed={t.title} className="!h-auto !w-full aspect-square" />
             <button
               onClick={() => p.playTrack(t, tracks)}
               aria-label="Play"
@@ -68,10 +68,10 @@ export function TrackShelf({ tracks, locale }: { tracks: Row[]; locale: Locale }
               {p.current?.id === t.id && p.playing ? <Pause size={18} /> : <Play size={18} />}
             </button>
           </div>
-          <Link href={`/${locale}/artist/${t.artist_slug}/${t.slug}`} className="mt-3 block truncate font-medium hover:underline">
+          <Link href={`/${locale}/artist/${t.artist_slug}/${t.slug}`} dir="auto" className="mt-3 block truncate font-medium hover:underline">
             {t.title}
           </Link>
-          <Link href={`/${locale}/artist/${t.artist_slug}`} className="block truncate text-sm text-white/60 hover:underline">
+          <Link href={`/${locale}/artist/${t.artist_slug}`} dir="auto" className="block truncate text-sm text-white/60 hover:underline">
             {t.artist_name}
           </Link>
         </div>

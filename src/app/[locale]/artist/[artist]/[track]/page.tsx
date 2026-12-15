@@ -48,12 +48,12 @@ export default async function TrackPage({ params }: P) {
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-6 md:flex-row md:items-end">
-        <Cover url={tr.cover_url} size={232} className="shadow-2xl" />
+        <Cover url={tr.cover_url} size={232} seed={tr.title} className="shadow-2xl" />
         <div className="min-w-0">
           <span className="rounded bg-emerald-400/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">
             AI · {tool?.name ?? tr.tool_slug}
           </span>
-          <h1 className="mt-2 text-4xl font-black tracking-tight md:text-6xl">{tr.title}</h1>
+          <h1 dir="auto" className="mt-2 text-4xl font-black tracking-tight md:text-6xl">{tr.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-white/70">
             <Link href={`/${locale}/artist/${tr.artist_slug}`} className="font-semibold text-white hover:underline">
               {tr.artist_name}

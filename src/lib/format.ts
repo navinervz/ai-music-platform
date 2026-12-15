@@ -9,7 +9,7 @@ export const fullNumber = (n: number, locale: Locale) =>
   new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : 'en-US').format(n);
 
 export const date = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'medium' }).format(new Date(iso));
+  new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 
 /** Monday of the ISO week containing d, as YYYY-MM-DD (UTC). */
 export function weekStart(d = new Date()): string {

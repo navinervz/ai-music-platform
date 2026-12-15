@@ -36,12 +36,12 @@ export default async function ArtistPage({ params }: P) {
             : 'linear-gradient(135deg, rgb(16 185 129 / .3), rgb(217 70 239 / .15))',
         }}
       >
-        <Cover url={a.avatar_url} size={160} className="rounded-full shadow-2xl" />
+        <Cover url={a.avatar_url} size={160} seed={a.name} className="!rounded-full shadow-2xl" />
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/60">AI artist{a.is_verified ? ' · ✓' : ''}</span>
-          <h1 className="text-5xl font-black tracking-tight md:text-7xl">{a.name}</h1>
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.artist.aiArtist}{a.is_verified ? ' · ✓' : ''}</span>
+          <h1 dir="auto" className="text-5xl font-black tracking-tight md:text-7xl">{a.name}</h1>
           <p className="mt-2 text-sm text-white/70">
-            {fullNumber(totalPlays, locale)} {t.artist.totalPlays} · {fullNumber(social.followers, locale)} followers
+            {fullNumber(totalPlays, locale)} {t.artist.totalPlays} · {fullNumber(social.followers, locale)} {t.artist.followers}
           </p>
         </div>
       </header>
@@ -59,11 +59,11 @@ export default async function ArtistPage({ params }: P) {
 
       {(a.bio || a.origin_story) && (
         <section className="max-w-3xl rounded-lg bg-white/[0.03] p-6">
-          {a.bio && <p className="leading-7 text-white/80">{a.bio}</p>}
+          {a.bio && <p dir="auto" className="leading-7 text-white/80">{a.bio}</p>}
           {a.origin_story && (
             <>
               <h2 className="mb-2 mt-6 text-lg font-bold">{t.artist.story}</h2>
-              <p className="whitespace-pre-line leading-7 text-white/70">{a.origin_story}</p>
+              <p dir="auto" className="whitespace-pre-line leading-7 text-white/70">{a.origin_story}</p>
             </>
           )}
         </section>

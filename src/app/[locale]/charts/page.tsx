@@ -27,7 +27,7 @@ export default async function Charts({
       <header>
         <h1 className="text-4xl font-black">{t.charts.title}</h1>
         <p className="mt-1 text-white/60">
-          {date(start, locale)} — {date(shiftWeek(start, 1), locale)} · {t.charts.sub}
+          {date(start, locale)} — {date(new Date(Date.parse(`${start}T00:00:00Z`) + 6 * 86400000).toISOString(), locale)} · {t.charts.sub}
         </p>
       </header>
       <div className="flex gap-3 text-sm">

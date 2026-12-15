@@ -53,6 +53,8 @@ const en = {
     following: 'Following',
     wantMore: 'I want more',
     totalPlays: 'total plays',
+    followers: 'followers',
+    aiArtist: 'AI artist',
     story: 'Origin story',
   },
   charts: {
@@ -169,6 +171,8 @@ const fa: Dictionary = {
     following: 'دنبال می‌کنی',
     wantMore: 'بیشتر می‌خوام',
     totalPlays: 'پخش کل',
+    followers: 'دنبال‌کننده',
+    aiArtist: 'آرتیست AI',
     story: 'داستان آرتیست',
   },
   charts: {

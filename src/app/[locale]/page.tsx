@@ -3,6 +3,7 @@ import { isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { getNewReleases, getToolCounts, getTrending, getVocab } from '@/lib/data';
 import { supabaseConfigured } from '@/lib/supabase/server';
+import { demoEnabled } from '@/lib/demo';
 import { TrackList, TrackShelf } from '@/components/TrackList';
 import { SetupNotice } from '@/components/Attribution';
 import { fullNumber } from '@/lib/format';
@@ -22,7 +23,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <p className="mt-2 text-white/70">{t.home.heroSub}</p>
       </header>
 
-      {!supabaseConfigured() && <SetupNotice t={t} />}
+      {!supabaseConfigured() && !demoEnabled() && <SetupNotice t={t} />}
 
       {trending.length > 0 && (
         <section>

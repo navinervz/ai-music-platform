@@ -1,8 +1,10 @@
 import 'server-only';
 import { getServerSupabase } from './supabase/server';
 import type { AiTool, Artist, Genre, Mood, PublicTrack } from './types';
+import { demoArtists, demoEnabled, demoGenres, demoMoods, demoTools, demoTracks } from './demo';
 
 export async function getVocab(): Promise<{ tools: AiTool[]; genres: Genre[]; moods: Mood[] }> {
+  if (demoEnabled()) return { tools: demoTools, genres: demoGenres, moods: demoMoods };
   const sb = await getServerSupabase();
   if (!sb) return { tools: [], genres: [], moods: [] };
   const [tools, genres, moods] = await Promise.all([
@@ -14,6 +16,7 @@ export async function getVocab(): Promise<{ tools: AiTool[]; genres: Genre[]; mo
 }
 
 export async function getNewReleases(limit = 24): Promise<PublicTrack[]> {
+  if (demoEnabled()) return demoTracks.slice(0, limit);
   const sb = await getServerSupabase();
   if (!sb) return [];
   const { data } = await sb.from('public_tracks').select('*').order('release_at', { ascending: false }).limit(limit);
@@ -21,6 +24,7 @@ export async function getNewReleases(limit = 24): Promise<PublicTrack[]> {
 }
 
 export async function getTrending(limit = 20): Promise<(PublicTrack & { recent_plays: number })[]> {
+  if (demoEnabled()) return demoTracks.slice(0, limit).map((t) => ({ ...t, recent_plays: Math.round(t.plays / 6) }));
   const sb = await getServerSupabase();
   if (!sb) return [];
   const { data: ids } = await sb.rpc('trending_track_ids', { p_days: 7, p_limit: limit });
@@ -42,6 +46,10 @@ export async function getTracksBy(
   filter: { tool?: string; genre?: string; artistId?: string; mood?: string },
   limit = 50,
 ): Promise<PublicTrack[]> {
+  if (demoEnabled())
+    return demoTracks
+      .filter((t) => (!filter.tool || t.tool_slug === filter.tool) && (!filter.genre || t.genre_slug === filter.genre) && (!filter.mood || t.mood_slug === filter.mood) && (!filter.artistId || t.artist_id === filter.artistId))
+      .slice(0, limit);
   const sb = await getServerSupabase();
   if (!sb) return [];
   let q = sb.from('public_tracks').select('*');
@@ -54,6 +62,7 @@ export async function getTracksBy(
 }
 
 export async function getToolCounts(): Promise<Record<string, number>> {
+  if (demoEnabled()) return demoTracks.reduce<Record<string, number>>((m, t) => ({ ...m, [t.tool_slug]: (m[t.tool_slug] ?? 0) + 1 }), {});
   const sb = await getServerSupabase();
   if (!sb) return {};
   const { data } = await sb.from('public_tracks').select('tool_slug').limit(10000);
@@ -63,6 +72,7 @@ export async function getToolCounts(): Promise<Record<string, number>> {
 }
 
 export async function getTrack(artistSlug: string, trackSlug: string): Promise<PublicTrack | null> {
+  if (demoEnabled()) return demoTracks.find((t) => t.artist_slug === artistSlug && t.slug === trackSlug) ?? null;
   const sb = await getServerSupabase();
   if (!sb) return null;
   const { data } = await sb
@@ -75,6 +85,7 @@ export async function getTrack(artistSlug: string, trackSlug: string): Promise<P
 }
 
 export async function getArtist(slug: string): Promise<Artist | null> {
+  if (demoEnabled()) return demoArtists.find((a) => a.slug === slug) ?? null;
   const sb = await getServerSupabase();
   if (!sb) return null;
   const { data } = await sb.from('artists').select('*').eq('slug', slug).maybeSingle();
@@ -82,6 +93,7 @@ export async function getArtist(slug: string): Promise<Artist | null> {
 }
 
 export async function getArtistSocial(artistId: string) {
+  if (demoEnabled()) return { followers: 1284, demand: 312, isFollowing: false, wantsMore: false, userId: null as string | null };
   const sb = await getServerSupabase();
   if (!sb) return { followers: 0, demand: 0, isFollowing: false, wantsMore: false, userId: null as string | null };
   const { data: auth } = await sb.auth.getUser();
@@ -102,6 +114,8 @@ export async function getArtistSocial(artistId: string) {
 }
 
 export async function getWeeklyChart(weekStart: string) {
+  if (demoEnabled() && weekStart)
+    return demoTracks.map((t, i) => ({ rank: i + 1, track_id: t.id, slug: t.slug, title: t.title, cover_url: null, duration_seconds: t.duration_seconds, artist_slug: t.artist_slug, artist_name: t.artist_name, tool_slug: t.tool_slug, week_plays: Math.round(t.plays / 7) }));
   const sb = await getServerSupabase();
   if (!sb) return [];
   const { data } = await sb.rpc('weekly_chart', { p_week_start: weekStart, p_limit: 50 });
@@ -120,6 +134,7 @@ export async function getWeeklyChart(weekStart: string) {
 }
 
 export async function searchTracks(q: string): Promise<PublicTrack[]> {
+  if (demoEnabled()) return demoTracks.filter((t) => q && (t.title + ' ' + t.artist_name).toLowerCase().includes(q.toLowerCase()));
   const sb = await getServerSupabase();
   if (!sb || !q.trim()) return [];
   const term = q.trim().replace(/[%_,()]/g, ' ');

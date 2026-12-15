@@ -7,11 +7,20 @@ import { getVocab } from '@/lib/data';
 import { UploadForm } from '@/components/StudioForms';
 import { SetupNotice } from '@/components/Attribution';
 import type { Artist } from '@/lib/types';
+import { demoArtists, demoEnabled } from '@/lib/demo';
 
 export default async function UploadPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
+  if (demoEnabled()) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-6 mt-2 text-3xl font-bold">{t.upload.title}</h1>
+        <UploadForm locale={locale} t={t} artists={demoArtists.slice(0, 1)} vocab={await getVocab()} userId="demo" />
+      </div>
+    );
+  }
   const sb = await getServerSupabase();
   if (!sb) return <SetupNotice t={t} />;
   const { data: auth } = await sb.auth.getUser();
