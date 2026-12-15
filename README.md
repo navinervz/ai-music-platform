@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Untitled AI Music (working name)
 
-## Getting Started
+A Spotify-style streaming platform **only for music made with AI**. Anyone can create an artist profile, upload AI-made tracks and get streams. Play counts are real: they are counted on the server, and nobody can edit them by hand.
 
-First, run the development server:
+English first, with full Persian (RTL) support.
+
+## Stack
+
+- **Next.js 15** (App Router, server rendering for every public page: good for Google)
+- **Supabase**: Postgres, auth (email sign-in links), storage
+- **Tailwind CSS 4**
+
+## What's in this first version
+
+| Area | Done |
+| --- | --- |
+| Listening | Persistent player, queue, media keys, listening without an account |
+| Discovery | Home (trending, new releases, by tool, by genre), `/made-with/[tool]`, `/genre/[slug]`, search |
+| Charts | Weekly chart with a stable URL per week (`/charts?week=2026-12-14`), max 3 tracks per artist |
+| Track page | Lyrics, story behind the song, **AI attribution matrix**, tool and version, genre, mood, BPM |
+| Artists | Profile, origin story, follow, **"I want more"** demand button |
+| Studio | Create artist, upload with attribution matrix, scheduled releases, own track stats |
+| Library | Liked songs |
+| i18n | `/en` and `/fa`, automatic RTL |
+
+## How plays are counted (tamper-proof)
+
+1. When playback starts, the player calls `start_play()`. The server records the start time and a hashed IP.
+2. The player only adds **continuous** listening time (seeking does not count).
+3. After 30 seconds (configurable), it calls `complete_play()`. The server **rejects** the play if:
+   - the claimed time is longer than the real time since the start (`faster_than_real_time`)
+   - it was too short (`too_short`)
+   - the artist is playing their own track (`self_play`)
+   - the same listener already played this track in the last 30 minutes (`duplicate`)
+   - the same IP has already been counted 3 times for this track in that window (`ip_limit`)
+4. Raw `play_events` are append-only. A completed play can never be changed.
+5. Admin corrections go through `apply_stat_adjustment()` and are logged in `stat_adjustments`, with a required reason.
+
+All thresholds live in the `app_settings` table, so they can be changed without a deploy. `min_play_seconds = -1` means only full plays count.
+
+The logic is covered by `supabase/tests/plays.test.mjs` (runs on PGlite, no Supabase needed):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd supabase/tests && npm i @electric-sql/pglite && node plays.test.mjs ../migrations/0001_init.sql
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a project on [supabase.com](https://supabase.com).
+2. In the SQL editor, run `supabase/migrations/0001_init.sql`.
+3. Set a salt for IP hashing (SQL editor):
+   ```sql
+   alter database postgres set app.ip_salt = 'a-long-random-string';
+   ```
+4. In Authentication → URL Configuration, add `http://localhost:3000/auth/callback` (and your production URL).
+5. Copy `.env.example` to `.env.local` and fill in the keys.
+6. Run:
+   ```bash
+   npm install
+   npm run dev
+   ```
+7. To make yourself an admin: `update profiles set is_admin = true where id = '<your user id>';`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
 
-## Learn More
+Import the repo in Vercel and add the same three environment variables.
 
-To learn more about Next.js, take a look at the following resources:
+## Next steps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Playlists UI, comments, reports UI
+- Admin panel as a separate app (not shipped in the public bundle)
+- Genre passport and listening recap
+- Mood journeys (start mood → end mood)
+- Collaborator splits UI (`track_credits` is already in the schema)
+- Audio fingerprinting at upload to catch re-uploaded human songs
