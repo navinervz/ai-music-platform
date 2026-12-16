@@ -41,13 +41,15 @@ All thresholds live in the `app_settings` table, so they can be changed without 
 The logic is covered by `supabase/tests/plays.test.mjs` (runs on PGlite, no Supabase needed):
 
 ```bash
-cd supabase/tests && npm i @electric-sql/pglite && node plays.test.mjs ../migrations/0001_init.sql
+cd supabase/tests && npm i
+node plays.test.mjs ../migrations/0001_init.sql                              # play counting
+node rls.test.mjs ../migrations/0001_init.sql ../migrations/0002_grants.sql  # who can read/write what
 ```
 
 ## Setup
 
 1. Create a project on [supabase.com](https://supabase.com) (or add Supabase from the Vercel Integrations page).
-2. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql` and press **Run**. It creates every table, function, security rule and the two storage buckets. Run it once.
+2. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql` and press **Run**. Then do the same with `supabase/migrations/0002_grants.sql` (table access for the API; new Supabase projects need it). Together they create every table, function, security rule and the two storage buckets.
 3. In **Authentication → URL Configuration**, set the Site URL to your Vercel address and add `https://YOUR-SITE.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for local work) to Redirect URLs.
 4. Environment variables. Either name style works:
    - `NEXT_PUBLIC_SUPABASE_URL`
