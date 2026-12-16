@@ -112,7 +112,7 @@ const en = {
   player: { nothing: 'Pick something to play', countedNote: 'Plays count after 30 seconds of real listening.' },
   setup: {
     title: 'Connect Supabase to start',
-    body: 'Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then run the SQL migration. See README.md.',
+    body: 'Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel, redeploy, then run the SQL migration in Supabase. See README.md.',
   },
 };
 
@@ -230,7 +230,7 @@ const fa: Dictionary = {
   player: { nothing: 'یه آهنگ انتخاب کن', countedNote: 'پخش بعد از ۳۰ ثانیه گوش دادن واقعی شمرده می‌شه.' },
   setup: {
     title: 'برای شروع Supabase رو وصل کن',
-    body: 'NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_ANON_KEY رو تنظیم کن و مایگریشن SQL رو اجرا کن. README.md رو ببین.',
+    body: 'NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY رو توی Vercel بذار، دوباره Deploy کن و بعد مایگریشن SQL رو توی Supabase اجرا کن. README.md رو ببین.',
   },
 };
 

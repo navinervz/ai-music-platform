@@ -9,8 +9,16 @@
 --     editing events or counters.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
-create extension if not exists citext;
+-- On Supabase, extensions live in the "extensions" schema
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists citext with schema extensions;
+set search_path = public, extensions;
+
+-- Server-only secrets: RLS on and no policies, so clients can never read them.
+create table app_secrets (key text primary key, value text not null);
+alter table app_secrets enable row level security;
+insert into app_secrets (key, value) values ('ip_salt', encode(gen_random_bytes(24), 'hex'));
 
 -- ---------- enums ----------
 create type maker as enum ('ai', 'human', 'none');
@@ -57,7 +65,7 @@ create table profiles (
 
 -- create a profile row for every new auth user
 create or replace function handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public, extensions as $$
 begin
   insert into profiles (id, display_name)
   values (new.id, coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)));
@@ -69,7 +77,7 @@ create trigger on_auth_user_created
   for each row execute function handle_new_user();
 
 create or replace function is_admin()
-returns boolean language sql stable security definer set search_path = public as $$
+returns boolean language sql stable security definer set search_path = public, extensions as $$
   select coalesce((select is_admin from profiles where id = auth.uid()), false)
 $$;
 
@@ -248,7 +256,7 @@ create trigger track_credits_split
 
 -- Non-admins cannot publish directly when auto_publish is off, and cannot touch moderation states.
 create or replace function track_status_guard()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public, extensions as $$
 begin
   new.updated_at := now();
   if is_admin() then
@@ -411,7 +419,7 @@ create trigger play_events_guard
 
 -- Hash the caller IP (from PostgREST request headers) with a server-side salt.
 create or replace function request_ip_hash()
-returns text language plpgsql stable as $$
+returns text language plpgsql stable set search_path = public, extensions as $$
 declare
   headers json;
   ip text;
@@ -423,7 +431,7 @@ begin
   end;
   ip := split_part(coalesce(headers->>'cf-connecting-ip', headers->>'x-forwarded-for', headers->>'x-real-ip', ''), ',', 1);
   if ip = '' then return null; end if;
-  return encode(digest(ip || coalesce(current_setting('app.ip_salt', true), 'change-me'), 'sha256'), 'hex');
+  return encode(digest(ip || coalesce((select value from app_secrets where key = 'ip_salt'), 'change-me'), 'sha256'), 'hex');
 end $$;
 
 create or replace function request_country()
@@ -440,7 +448,7 @@ end $$;
 
 -- Step 1: the player calls this when playback starts. Returns a session id.
 create or replace function start_play(p_track_id uuid, p_anon_id text default null)
-returns uuid language plpgsql security definer set search_path = public as $$
+returns uuid language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_id uuid;
 begin
@@ -459,7 +467,7 @@ end $$;
 -- Step 2: called once the listener has really listened long enough.
 -- Returns true when the play was counted.
 create or replace function complete_play(p_session_id uuid, p_listened_seconds int, p_anon_id text default null)
-returns boolean language plpgsql security definer set search_path = public as $$
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
 declare
   ev play_events;
   v_duration int;
@@ -525,7 +533,7 @@ begin
 end $$;
 
 create or replace function apply_stat_adjustment(p_track_id uuid, p_delta bigint, p_reason text)
-returns void language plpgsql security definer set search_path = public as $$
+returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not is_admin() then raise exception 'Admins only'; end if;
   insert into stat_adjustments (track_id, delta, reason, admin_id)
@@ -558,7 +566,7 @@ where t.status = 'published' and t.release_at <= now();
 -- play_events is not readable by clients; only aggregated numbers leave the function.
 create or replace function trending_track_ids(p_days int default 7, p_limit int default 50)
 returns table (track_id uuid, recent_plays bigint)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select e.track_id, count(*) as recent_plays
   from play_events e
   join tracks t on t.id = e.track_id and t.status = 'published' and t.release_at <= now()
@@ -573,7 +581,7 @@ create or replace function weekly_chart(p_week_start date, p_limit int default 5
 returns table (
   rank bigint, track_id uuid, slug citext, title text, cover_url text, duration_seconds int,
   artist_slug citext, artist_name text, tool_slug text, week_plays bigint
-) language sql stable security definer set search_path = public as $$
+) language sql stable security definer set search_path = public, extensions as $$
   with week_plays as (
     select e.track_id, count(*) as plays
     from play_events e
@@ -598,7 +606,7 @@ $$;
 -- Artist dashboard: plays by country for the caller's own track
 create or replace function my_track_geo(p_track_id uuid)
 returns table (country text, plays bigint)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select coalesce(e.country, '??'), count(*)
   from play_events e
   join tracks t on t.id = e.track_id

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { defaultLocale, isLocale } from '@/i18n/config';
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from '@/lib/supabase/env';
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -16,8 +17,8 @@ export async function middleware(req: NextRequest) {
 
   // Keep the Supabase session cookie fresh
   let res = NextResponse.next({ request: req });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = SUPABASE_URL;
+  const key = SUPABASE_PUBLIC_KEY;
   if (url && key) {
     const sb = createServerClient(url, key, {
       cookies: {

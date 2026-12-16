@@ -46,24 +46,26 @@ cd supabase/tests && npm i @electric-sql/pglite && node plays.test.mjs ../migrat
 
 ## Setup
 
-1. Create a project on [supabase.com](https://supabase.com).
-2. In the SQL editor, run `supabase/migrations/0001_init.sql`.
-3. Set a salt for IP hashing (SQL editor):
-   ```sql
-   alter database postgres set app.ip_salt = 'a-long-random-string';
-   ```
-4. In Authentication → URL Configuration, add `http://localhost:3000/auth/callback` (and your production URL).
-5. Copy `.env.example` to `.env.local` and fill in the keys.
-6. Run:
+1. Create a project on [supabase.com](https://supabase.com) (or add Supabase from the Vercel Integrations page).
+2. In Supabase, open **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql` and press **Run**. It creates every table, function, security rule and the two storage buckets. Run it once.
+3. In **Authentication → URL Configuration**, set the Site URL to your Vercel address and add `https://YOUR-SITE.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback` for local work) to Redirect URLs.
+4. Environment variables. Either name style works:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`). Server only.
+   The Vercel ↔ Supabase integration sets these for you. Locally, copy `.env.example` to `.env.local`.
+5. Run:
    ```bash
    npm install
    npm run dev
    ```
-7. To make yourself an admin: `update profiles set is_admin = true where id = '<your user id>';`
+6. To make yourself an admin: `update profiles set is_admin = true where id = '<your user id>';`
+
+To preview without Supabase, set `NEXT_PUBLIC_DEMO=1`: the app then shows a sample catalog.
 
 ## Deploy
 
-Import the repo in Vercel and add the same three environment variables.
+Import the repo in Vercel and add the environment variables (or the Supabase integration). `NEXT_PUBLIC_*` values are baked in at build time, so **redeploy after changing them**.
 
 ## Next steps
 

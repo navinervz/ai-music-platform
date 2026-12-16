@@ -7,6 +7,7 @@ const db = new PGlite({ extensions: { citext, pgcrypto } });
 
 // Minimal stand-ins for what Supabase provides
 await db.exec(`
+  create schema extensions;
   create role anon; create role authenticated;
   create schema auth;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');

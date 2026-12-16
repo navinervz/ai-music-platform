@@ -3,10 +3,11 @@
  * Enabled with NEXT_PUBLIC_DEMO=1 (only when Supabase is not configured).
  */
 import type { AiTool, Artist, Genre, Maker, Mood, PublicTrack } from './types';
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from './supabase/env';
 
 export const demoEnabled = () =>
   process.env.NEXT_PUBLIC_DEMO === '1' &&
-  !(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  !(SUPABASE_URL && SUPABASE_PUBLIC_KEY);
 
 export const demoTools: AiTool[] = [
   { slug: 'suno', name: 'Suno', website: null },
