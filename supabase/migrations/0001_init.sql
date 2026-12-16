@@ -750,3 +750,6 @@ create policy "upload own images" on storage.objects for insert to authenticated
 create policy "read images" on storage.objects for select using (bucket_id = 'images');
 create policy "delete own images" on storage.objects for delete to authenticated
   using (bucket_id = 'images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Tell the Supabase API to pick up the new tables right away
+notify pgrst, 'reload schema';
